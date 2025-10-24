@@ -1,0 +1,18 @@
+[pytest.ini]
+[pytest]
+testpaths = tests
+addopts = -v
+
+[vscode]
+python.testing.pytestEnabled = true
+python.testing.unittestEnabled = false
+
+[settings.json]
+{
+    "python.testing.pytestEnabled": true,
+    "python.testing.unittestEnabled": false
+}
+
+[tests/test_hello.py]
+def test_hello():
+    assert "hello world" == "hello world"

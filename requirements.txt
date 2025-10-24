@@ -1,0 +1,8 @@
+celery>=5.4,<6
+redis>=5
+requests>=2.31
+selenium==4.25.0
+debugpy==1.8.5     # para depuração remota
+python-dotenv>=1.0.0
+pytest>=7.4.0
+pytest-cov>=4.1.0

@@ -1,0 +1,48 @@
+services:
+  redis:
+    image: redis:7-alpine
+    ports: ["6380:6379"]            # HOST 6380 -> CONTAINER 6379
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  worker:
+    build: .
+    command: python -m celery -A automopy.celery_app worker -l info
+    environment:
+      PYTHONPATH: /app/src
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/1
+    volumes:
+      - ./src:/app/src
+      - ./data:/data
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  beat:
+    build: .
+    command: python -m celery -A automopy.celery_app beat -l info
+    environment:
+      PYTHONPATH: /app/src
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/1
+    volumes:
+      - ./src:/app/src
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  flower:
+    image: mher/flower:latest
+    environment:
+      CELERY_BROKER_URL: redis://redis:6379/0
+      FLOWER_PORT: 5555
+      FLOWER_UNAUTHENTICATED_API: "true"   # <- habilita a API sem auth (uso local)
+    ports:
+      - "5555:5555"
+    depends_on:
+      redis:
+        condition: service_healthy

@@ -1,0 +1,45 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      // Abre o site com o Chrome VISÍVEL e para nos breakpoints
+      "name": "Metropoles: abrir navegador (debug)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "automopy.fetchers.metropoles",
+      "args": ["--show", "--screenshot", "data/out/metropoles_home.png"],
+      "env": { "PYTHONPATH": "${workspaceFolder}/src" },
+      "console": "integratedTerminal",
+      "justMyCode": true
+    },
+    {
+      // Sobe o worker do Celery localmente (sem Docker) – ótimo p/ depurar tasks
+      "name": "Celery worker (local, debug)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "celery",
+      "args": ["-A", "automopy.celery_app", "worker", "-P", "solo", "-l", "info"],
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}/src",
+        "CELERY_BROKER_URL": "redis://localhost:6379/0",       // use Redis p/ ver no Flower
+        "CELERY_RESULT_BACKEND": "redis://localhost:6379/1"
+      },
+      "console": "integratedTerminal",
+      "justMyCode": true
+    },
+    {
+      // Abre o painel do Celery (Flower) localmente
+      "name": "Flower (painel do Celery)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "celery",
+      "args": ["-A", "automopy.celery_app", "flower", "--port", "5555", "--address", "127.0.0.1"],
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}/src",
+        "CELERY_BROKER_URL": "redis://localhost:6379/0"
+      },
+      "console": "integratedTerminal",
+      "justMyCode": true
+    }
+  ]
+}
